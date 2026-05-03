@@ -1,0 +1,52 @@
+# Dependencies
+node_modules/
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+env/
+cache/
+# Build outputs
+frontend/dist/
+frontend/.vite/
+
+# Environment files (NEVER commit real .env)
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Docker volumes
+grafana-data/
+
+# ML model weights (large binary files)
+ml-api/models/*.pt
+ml-api/models/*.pth
+
+# Python cache
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+
+# Coverage
+coverage/
+.coverage
+htmlcov/
