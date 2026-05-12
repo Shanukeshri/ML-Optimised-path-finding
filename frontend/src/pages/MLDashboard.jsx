@@ -19,7 +19,7 @@ const MLDashboard = () => {
 
         {/* Top Stats */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <StatCard icon={Network} title="Model Architecture" value="MLP (4 → 16 → 3)" color="text-blue-400" bg="bg-blue-500/10" />
+          <StatCard icon={Network} title="Model Architecture" value="MLP (6 → 16 → 3)" color="text-blue-400" bg="bg-blue-500/10" />
           <StatCard icon={Activity} title="Framework" value="PyTorch" color="text-orange-400" bg="bg-orange-500/10" />
           <StatCard icon={Zap} title="Inference Mode" value="Batch Precomputation" color="text-yellow-400" bg="bg-yellow-500/10" />
           <StatCard icon={ShieldAlert} title="Pruning Threshold" value="< 0.15 Prob" color="text-red-400" bg="bg-red-500/10" />
@@ -37,6 +37,8 @@ const MLDashboard = () => {
               <FeatureRow name="2. Road Type Score" desc="Categorical encoding (Highway = 1.0, Secondary = 0.6, Residential = 0.2)." />
               <FeatureRow name="3. Bearing Delta" desc="Angle difference between the road's direction and the straight-line to target (0-180°, normalized)." />
               <FeatureRow name="4. Distance to Goal" desc="Haversine distance from current node to final destination, normalized." />
+              <FeatureRow name="5. Turn Angle" desc="Angle difference between the incoming edge and the outgoing edge (0-180°, normalized)." />
+              <FeatureRow name="6. Turn Type" desc="Categorical penalty representing turn severity (Straight=0, Slight Left=1, Hard Left=2, Slight Right=3, Hard Right=4, U-Turn=5)." />
             </div>
           </div>
 
@@ -106,6 +108,20 @@ const MLDashboard = () => {
                   <td className="py-3 px-4 font-mono text-green-400">+0.2</td>
                   <td className="py-3 px-4 font-mono text-green-400">+1.0</td>
                   <td className="py-3 px-4">Makes the algorithm slightly more aggressive when far away.</td>
+                </tr>
+                <tr className="hover:bg-white/5 transition-colors">
+                  <td className="py-3 px-4 font-mono text-blue-400">head_traffic</td>
+                  <td className="py-3 px-4">Turn Type</td>
+                  <td className="py-3 px-4 font-mono text-red-400">+1.5</td>
+                  <td className="py-3 px-4 font-mono text-gray-500">0.0</td>
+                  <td className="py-3 px-4">Increases dynamic cost penalty for hard turns and U-turns.</td>
+                </tr>
+                <tr className="hover:bg-white/5 transition-colors">
+                  <td className="py-3 px-4 font-mono text-blue-400">head_prune</td>
+                  <td className="py-3 px-4">Turn Type</td>
+                  <td className="py-3 px-4 font-mono text-red-400">-2.0</td>
+                  <td className="py-3 px-4 font-mono text-gray-500">0.0</td>
+                  <td className="py-3 px-4">Reduces path exploration probability for sharp turns.</td>
                 </tr>
               </tbody>
             </table>

@@ -406,9 +406,11 @@ export default function RouteFinderMap() {
                 )}
                 {dijkstraResult && (
                   <div className="text-xs text-white/60 space-y-0.5 mt-1">
-                    <div className="flex justify-between"><span>Time:</span><span className="font-mono text-white">{dijkstraResult.time_ms.toFixed(3)} ms</span></div>
+                    <div className="flex justify-between"><span>Compute Time:</span><span className="font-mono text-white">{dijkstraResult.time_ms.toFixed(3)} ms</span></div>
                     <div className="flex justify-between"><span>Nodes:</span><span className="font-mono text-white">{dijkstraResult.nodes_explored}</span></div>
                     <div className="flex justify-between"><span>Distance:</span><span className="font-mono text-white">{(dijkstraResult.cost_m / 1000).toFixed(2)} km</span></div>
+                    <div className="flex justify-between"><span>Est. Travel Time:</span><span className="font-mono text-white">{Math.round(dijkstraResult.eta_sec / 60)} mins</span></div>
+                    <div className="flex justify-between"><span>Turns:</span><span className="font-mono text-white">{dijkstraResult.turns}</span></div>
                   </div>
                 )}
               </div>
@@ -430,9 +432,11 @@ export default function RouteFinderMap() {
                 )}
                 {mlResult && (
                   <div className="text-xs text-white/60 space-y-0.5 mt-1">
-                    <div className="flex justify-between"><span>Time:</span><span className="font-mono text-white">{mlResult.time_ms.toFixed(3)} ms</span></div>
+                    <div className="flex justify-between"><span>Compute Time:</span><span className="font-mono text-white">{mlResult.time_ms.toFixed(3)} ms</span></div>
                     <div className="flex justify-between"><span>Nodes:</span><span className="font-mono text-white">{mlResult.nodes_explored}</span></div>
                     <div className="flex justify-between"><span>Distance:</span><span className="font-mono text-white">{(mlResult.cost_m / 1000).toFixed(2)} km</span></div>
+                    <div className="flex justify-between"><span>Est. Travel Time:</span><span className="font-mono text-white">{Math.round(mlResult.eta_sec / 60)} mins</span></div>
+                    <div className="flex justify-between"><span>Turns:</span><span className="font-mono text-white">{mlResult.turns}</span></div>
                   </div>
                 )}
               </div>
@@ -446,8 +450,11 @@ export default function RouteFinderMap() {
                     ? `Traditional Method ${improvement.speed_pct}% faster`
                     : `ML Optimised ${improvement.speed_pct}% faster`}
                 </div>
-                <div className="text-white/50 text-xs mt-0.5 text-center mb-4">
-                  {improvement.nodes_saved} fewer nodes explored by ML Optimised
+                <div className="text-white/50 text-xs mt-0.5 text-center mb-4 space-y-1">
+                  <div>{improvement.nodes_saved} fewer nodes explored by ML Optimised</div>
+                  {improvement.time_saved_sec > 0 && (
+                    <div className="text-green-400">Save {Math.round(improvement.time_saved_sec / 60)} mins of driving time</div>
+                  )}
                 </div>
                 
                 {/* Dynamic Run Metrics */}

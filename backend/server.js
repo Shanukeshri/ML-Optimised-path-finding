@@ -31,6 +31,36 @@ const routeRequestsTotal = new promClient.Counter({
   registers: [register],
 });
 
+const etaImprovement = new promClient.Summary({
+  name: 'eta_improvement_seconds',
+  help: 'ETA improvement of ML A* over Dijkstra in seconds',
+  registers: [register],
+});
+
+const nodeExplorationReduction = new promClient.Summary({
+  name: 'node_exploration_reduction',
+  help: 'Number of nodes saved by ML A*',
+  registers: [register],
+});
+
+const routeComputationLatency = new promClient.Histogram({
+  name: 'route_computation_latency_ms',
+  help: 'Latency of ML A* route computation',
+  registers: [register],
+});
+
+const turnPenaltySavings = new promClient.Summary({
+  name: 'turn_penalty_savings',
+  help: 'Number of turns saved by ML A*',
+  registers: [register],
+});
+
+const inferenceLatency = new promClient.Summary({
+  name: 'ml_inference_latency_ms',
+  help: 'Latency of ML precomputation/inference in ms',
+  registers: [register],
+});
+
 app.use(cors());
 app.use(bodyParser.json({ limit: '5mb' }));
 app.use(morgan('dev'));
@@ -82,6 +112,23 @@ app.post('/api/route/find', async (req, res) => {
     }, { timeout: 60000 }); // 60s timeout for first-time graph downloads
 
     routeRequestsTotal.inc({ cache_used: mlRes.data?.cache?.used ? 'true' : 'false' });
+    
+    if (mlRes.data?.improvement) {
+      const imp = mlRes.data.improvement;
+      if (imp.time_saved_sec !== undefined) etaImprovement.observe(imp.time_saved_sec);
+      if (imp.nodes_saved !== undefined) nodeExplorationReduction.observe(imp.nodes_saved);
+    }
+    if (mlRes.data?.ml_stats?.inference_time_ms !== undefined) {
+      inferenceLatency.observe(mlRes.data.ml_stats.inference_time_ms);
+    }
+    if (mlRes.data?.ml_astar?.time_ms !== undefined) {
+      routeComputationLatency.observe(mlRes.data.ml_astar.time_ms);
+    }
+    if (mlRes.data?.dijkstra?.turns !== undefined && mlRes.data?.ml_astar?.turns !== undefined) {
+      const turnsSaved = mlRes.data.dijkstra.turns - mlRes.data.ml_astar.turns;
+      turnPenaltySavings.observe(turnsSaved);
+    }
+
     res.json(mlRes.data);
 
   } catch (error) {
